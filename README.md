@@ -13,11 +13,9 @@ I distilled gpt-oss-120b's evidence judgement into a LoRA-tuned **Qwen2.5-1.5B**
 **Try it:** [ollama.com/ahsanashlad2011/rp-judge](https://ollama.com/ahsanashlad2011/rp-judge)
 
 ```
-ollama pull ahsanashlad2011/rp-judge:q4    # 1.0 GB, 80.7% test accuracy
+ollama pull ahsanashlad2011/rp-judge:q8    # served version, 1.6 GB
+ollama pull ahsanashlad2011/rp-judge:q4    # smaller, 1.0 GB; same accuracy on the test set
 ```
-
-The Q8 build (the version served in my setup, 79.6%) comes out of the training notebook and is created locally
-with `serving/Modelfile.q8`. The two versions are equally accurate on the test set.
 
 | Project | Role |
 |---|---|
@@ -199,12 +197,11 @@ pytest -q                                          # 21 offline tests
 ## Model and data
 
 - **Model:** see the [model card](MODEL_CARD.md).
-  - **On Ollama:** [`ahsanashlad2011/rp-judge:q4`](https://ollama.com/ahsanashlad2011/rp-judge) (Q4_K_M). It
-    includes the chat template and settings from `serving/Modelfile.q4`, so `ollama run ahsanashlad2011/rp-judge:q4`
-    works as is.
-  - **To use it as ResearchPilot's judge:** run `ollama cp ahsanashlad2011/rp-judge:q4 rp-judge:q4` and set
-    `EVALUATE_MODEL=judge-q4`.
-  - **Q8:** built locally from the notebook's GGUF with `serving/Modelfile.q8`; it is the `judge` alias.
+  - **On Ollama:** [`ahsanashlad2011/rp-judge`](https://ollama.com/ahsanashlad2011/rp-judge), tags `q8` (Q8_0,
+    the served version) and `q4` (Q4_K_M). Both include the chat template and settings from `serving/Modelfile.*`,
+    so `ollama run ahsanashlad2011/rp-judge:q8` works as is.
+  - **To use it as ResearchPilot's judge:** run `ollama cp ahsanashlad2011/rp-judge:q8 rp-judge:q8`, which is the
+    name the gateway's `judge` alias expects, and set `EVALUATE_MODEL=judge`.
 - **Dataset:** `judge-data-v1`. Its card, [data/splits/judge-data-v1/DATASET_CARD.md](data/splits/judge-data-v1/DATASET_CARD.md),
   covers sources, counts, label provenance and the audit.
 - **Base model and papers:** the base model is Qwen2.5-1.5B-Instruct (Apache-2.0). All papers are CC-BY 4.0;

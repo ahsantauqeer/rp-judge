@@ -34,8 +34,8 @@ agent, served through the [LLMOps gateway](https://github.com/ahsantauqeer/llmop
 
 | Tag | Format | Size | Agreement with the unquantised model* | Test accuracy | Recommended use |
 |---|---|---|---|---|---|
-| `q8` | GGUF Q8_0 | 1.65 GB | 92% | 79.6% | The version served in my setup; built locally from the notebook GGUF (`serving/Modelfile.q8`) |
-| `q4` | GGUF Q4_K_M | 0.99 GB | 94% | 80.7% | **Published on Ollama**; same accuracy as Q8 at 60% of the size |
+| `q8` | GGUF Q8_0 | 1.65 GB | 92% | 79.6% | **Default**; the version served in production |
+| `q4` | GGUF Q4_K_M | 0.99 GB | 94% | 80.7% | Low-memory machines; same accuracy as Q8 at 60% of the size |
 | (unquantised) | fp16 merged | ~3.1 GB | 100% | 80.4% | Reference only; not distributed |
 
 \* Agreement on the `sufficient` decision for 50 validation examples (`eval/parity_test.py`). Pass threshold: 90%.
@@ -59,7 +59,7 @@ judge in place of a general-purpose model.
 ### With Ollama
 
 ```bash
-ollama pull ahsanashlad2011/rp-judge:q4
+ollama pull ahsanashlad2011/rp-judge:q8
 ```
 
 The Ollama package includes the chat template (Qwen2.5 ChatML) and the inference settings: temperature 0,
@@ -94,9 +94,9 @@ For best results, use the same prompt. Other prompts will work less reliably.
 ### In ResearchPilot
 
 ```bash
-ollama pull ahsanashlad2011/rp-judge:q4
-ollama cp ahsanashlad2011/rp-judge:q4 rp-judge:q4      # the name the gateway's `judge-q4` alias expects
-# ResearchPilot .env:  EVALUATE_MODEL=judge-q4   (with the LLMOps gateway v1.1 running)
+ollama pull ahsanashlad2011/rp-judge:q8
+ollama cp ahsanashlad2011/rp-judge:q8 rp-judge:q8      # the name the gateway's `judge` alias expects
+# ResearchPilot .env:  EVALUATE_MODEL=judge   (with the LLMOps gateway v1.1 running)
 ```
 
 ## Training data
