@@ -10,14 +10,69 @@ I distilled gpt-oss-120b's evidence judgement into a LoRA-tuned **Qwen2.5-1.5B**
   unchanged (87.9% vs 84.5% correct, not a significant difference).
 - On a CPU-only laptop, the judge is about **2× faster** per call than the 4B.
 
+**Try it:** [ollama.com/ahsanashlad2011/rp-judge](https://ollama.com/ahsanashlad2011/rp-judge)
+
+```
+ollama pull ahsanashlad2011/rp-judge:q4    # 1.0 GB, 80.7% test accuracy
+```
+
+The Q8 build (the version served in my setup, 79.6%) comes out of the training notebook and is created locally
+with `serving/Modelfile.q8`. The two versions are equally accurate on the test set.
+
 | Project | Role |
 |---|---|
 | [ResearchPilot](https://github.com/ahsantauqeer/researchpilot) (v0.2) | The agentic RAG app. Its real agent loop produces the judge's inputs, and it is where the judge is measured (`EVALUATE_MODEL`). |
 | [LLMOps gateway](https://github.com/ahsantauqeer/llmops-platform) (v1.1) | Serves every model call. It routes the teacher (`teacher` → gpt-oss-120b on OpenRouter) and the student (`judge` → `rp-judge:q8`, with the 4B as fallback). |
 | rp-judge (this repo) | Questions, captured agent states, perturbations, teacher labels, audit, splits, training, serving and evaluation. |
 
-Full write-up: [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md) (results) and
-[docs/TECHNICAL_DOCUMENTATION.md](docs/TECHNICAL_DOCUMENTATION.md) (design, pipeline and every decision).
+**Documents**
+
+| Document | Contents |
+|---|---|
+| [MODEL_CARD.md](MODEL_CARD.md) | The model: intended use, input/output format, training, evaluation, limitations |
+| [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md) | The results write-up |
+| [docs/TECHNICAL_DOCUMENTATION.md](docs/TECHNICAL_DOCUMENTATION.md) | Design, pipeline, every decision and problem |
+| [DATASET_CARD.md](data/splits/judge-data-v1/DATASET_CARD.md) | The dataset: sources, counts, labels, audit |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph RP["ResearchPilot (agentic RAG)"]
+        UI["Streamlit UI"] --> API["API + LangGraph agent<br/>plan → retrieve → evaluate → answer"]
+        H["Evaluation harness"]
+    end
+    subgraph GW["LLMOps gateway (aliases, fallback, deadline, cache)"]
+        AJ["judge"]
+        AG["general"]
+        AR["grader"]
+        AT["teacher"]
+    end
+    subgraph BE["Model backends"]
+        J["rp-judge Q8 · 1.5B<br/>Ollama"]
+        Q["qwen3.5:4b<br/>Ollama"]
+        G["gpt-oss-20b<br/>Groq"]
+        T["gpt-oss-120b<br/>OpenRouter → DeepInfra bf16"]
+    end
+    subgraph PJ["rp-judge (this repo)"]
+        D["Dataset pipeline<br/>questions · states · variants"]
+        K["LoRA training<br/>Kaggle T4"]
+        E["Evaluation<br/>Level 1 · Level 2"]
+    end
+
+    API -- "evaluate step" --> AJ --> J
+    AJ -. "fallback" .-> Q
+    API -- "plan / answer" --> AG --> Q
+    H -- "grade answers" --> AR --> G
+    D -- "labels" --> AT --> T
+    D --> K -- "GGUF export" --> J
+    E --> AJ
+
+    style J fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+```
+
+Every model call goes through a gateway alias, so switching ResearchPilot to the new judge is one setting
+(`EVALUATE_MODEL=judge`). The highlighted model is the one this repository trains.
 
 ## Why
 
@@ -143,8 +198,13 @@ pytest -q                                          # 21 offline tests
 
 ## Model and data
 
-- **Model:** `rp-judge` Q4_K_M is on Ollama (`ollama pull ahsanashlad2011/rp-judge:q4`). The Q8 GGUF is produced
-  by the training notebook.
+- **Model:** see the [model card](MODEL_CARD.md).
+  - **On Ollama:** [`ahsanashlad2011/rp-judge:q4`](https://ollama.com/ahsanashlad2011/rp-judge) (Q4_K_M). It
+    includes the chat template and settings from `serving/Modelfile.q4`, so `ollama run ahsanashlad2011/rp-judge:q4`
+    works as is.
+  - **To use it as ResearchPilot's judge:** run `ollama cp ahsanashlad2011/rp-judge:q4 rp-judge:q4` and set
+    `EVALUATE_MODEL=judge-q4`.
+  - **Q8:** built locally from the notebook's GGUF with `serving/Modelfile.q8`; it is the `judge` alias.
 - **Dataset:** `judge-data-v1`. Its card, [data/splits/judge-data-v1/DATASET_CARD.md](data/splits/judge-data-v1/DATASET_CARD.md),
   covers sources, counts, label provenance and the audit.
 - **Base model and papers:** the base model is Qwen2.5-1.5B-Instruct (Apache-2.0). All papers are CC-BY 4.0;
