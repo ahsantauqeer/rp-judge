@@ -1,0 +1,17 @@
+# rp-judge (q8_0): distilled evidence judge for ResearchPilot's evaluate step.
+# Build (from this serving/ folder):  ollama create rp-judge:q8 -f Modelfile.q8   or run create_models.ps1
+FROM ./judge-q8_0.gguf
+
+# Qwen2.5 ChatML, byte-for-byte what tokenizer.apply_chat_template(..., add_generation_prompt=True)
+# produced in training. A mismatch here is the #1 cause of malformed JSON: eval/parity_test.py checks it.
+TEMPLATE """{{- range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|endoftext|>"
+PARAMETER temperature 0
+# Set explicitly so long evidence is never silently truncated (Ollama's default may be smaller).
+PARAMETER num_ctx 4096
+PARAMETER num_predict 384

@@ -1,0 +1,17 @@
+.env
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# large or licence-restricted data stays local; the dataset card + manifest are committed
+data/papers/
+data/qdrant/
+data/pdf_copies/
+data/chunks/
+serving/*.gguf
+logs/
+logs_*.txt
+data/kaggle/
+.vscode/
+*.lock
+# private working notes
+docs/PROJECT_LOG.md

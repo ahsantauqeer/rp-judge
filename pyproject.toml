@@ -1,0 +1,22 @@
+[project]
+name = "rp-judge"
+version = "0.1.0"
+description = "Distilled evidence judge for ResearchPilot (gpt-oss-120b -> Qwen2.5-1.5B LoRA)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
+
+[tool.ruff]
+line-length = 125
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B905", "E402"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/s00_fetch_papers.py" = ["E501"]

@@ -1,0 +1,6 @@
+# rp-judge reuses ResearchPilot's environment (its retrieval code runs during capture):
+#   ..\AIauto\researchpilot\.venv\Scripts\Activate.ps1
+#   pip install -r requirements.txt
+# Everything else (pydantic, pydantic-settings, httpx, qdrant-client, sentence-transformers,
+# transformers, langgraph, pytest, ruff) already comes with ResearchPilot's requirements.
+matplotlib>=3.8   # optional: plots for the technical report

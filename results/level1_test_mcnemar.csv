@@ -1,0 +1,8 @@
+a,b,question,n,a_right_b_wrong,b_right_a_wrong,p_value
+J1,J3,training vs prompting,285,14,78,0.0000
+J2,J3,cost of Q8 quantisation,285,2,0,0.5000
+J2,J4,cost of Q4 quantisation,285,16,17,1.0000
+J3,J4,Q8 vs Q4,285,16,19,0.7359
+J3,J5,headline: served student vs current 4B judge,285,55,30,0.0088
+J3,J6,student vs teacher,285,40,24,0.0599
+J0,J1,few-shot vs zero-shot,285,96,93,0.8844
