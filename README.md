@@ -12,8 +12,8 @@ I distilled gpt-oss-120b's evidence judgement into a LoRA-tuned **Qwen2.5-1.5B**
 
 | Project | Role |
 |---|---|
-| [ResearchPilot](../AIauto/researchpilot) (v0.2) | The agentic RAG app. Its real agent loop produces the judge's inputs, and it is where the judge is measured (`EVALUATE_MODEL`). |
-| [LLMOps gateway](../AIauto/llmops-platform) (v1.1) | Serves every model call. It routes the teacher (`teacher` → gpt-oss-120b on OpenRouter) and the student (`judge` → `rp-judge:q8`, with the 4B as fallback). |
+| [ResearchPilot](https://github.com/ahsantauqeer/researchpilot) (v0.2) | The agentic RAG app. Its real agent loop produces the judge's inputs, and it is where the judge is measured (`EVALUATE_MODEL`). |
+| [LLMOps gateway](https://github.com/ahsantauqeer/llmops-platform) (v1.1) | Serves every model call. It routes the teacher (`teacher` → gpt-oss-120b on OpenRouter) and the student (`judge` → `rp-judge:q8`, with the 4B as fallback). |
 | rp-judge (this repo) | Questions, captured agent states, perturbations, teacher labels, audit, splits, training, serving and evaluation. |
 
 Full write-up: [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md) (results) and
@@ -107,7 +107,7 @@ tests/              offline tests (no gateway, Ollama or model downloads)
 
 ## Reproduce
 
-Requirements: ResearchPilot v0.2 and the LLMOps gateway v1.1 checked out side by side (`../AIauto/`), the gateway
+Requirements: [ResearchPilot](https://github.com/ahsantauqeer/researchpilot) v0.2 and the [LLMOps gateway](https://github.com/ahsantauqeer/llmops-platform) v1.1 checked out (paths set in `.env`), the gateway
 running on `:8100` with the aliases from its `scripts/register_judge.py`, and Ollama.
 
 ```powershell
